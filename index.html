@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One Peel</title>
+<meta name="claude:search" content="One Peel is a playable 3D toy. You peel a clementine, lemon, lime or grapefruit in one continuous strip without snapping it, then the peel is laid flat and you ask people what it looks like. Pink background, realistic fruit. Mouse, touch or arrow keys. Also known as an orange peeling game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Peel a clementine in one piece. Lay the peel flat. Ask everyone what it looks like.">
+<meta property="og:title" content="One Peel: what does yours look like?">
+<meta property="og:description" content="Peel a clementine in one piece, lay it flat, and ask everyone what it looks like.">
+<meta property="og:image" content="https://thepiterof.github.io/one-peel/card.png">
+<meta property="og:url" content="https://thepiterof.github.io/one-peel/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffb9bd">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='18' r='12' fill='%23f77f1b'/><path d='M16 7c2-5 7-5 9-4-1 4-5 6-9 4z' fill='%23144a31'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="A clementine. Press and pull to peel it."></canvas>
+<header id="top"><h1>One Peel</h1><p id="hint">Press the fruit and pull. Keep it in one piece.</p></header>
+<div id="hud" hidden><strong id="pct">0%</strong><span id="feel"></span></div>
+<canvas id="mini" width="320" height="320" aria-hidden="true" hidden></canvas>
+<nav id="fruits" aria-label="Fruit"></nav>
+<button id="done" hidden>Tear it off here</button>
+
+<section id="result" hidden>
+  <p id="line"></p>
+  <canvas id="flat" width="1200" height="900" aria-label="The peel laid flat"></canvas>
+  <form id="name"><label for="looks">What does it look like?</label><input id="looks" maxlength="40" autocomplete="off" placeholder="Leave it blank to let them guess"></form>
+  <p id="said" hidden></p>
+  <div class="row" id="mine">
+    <a class="main" id="post" target="_blank" rel="noopener">Post on X</a>
+    <button id="again" class="line">Peel another</button>
+  </div>
+  <div class="row small" id="mine2"><button id="copy">Copy link</button><button id="save">Save picture</button></div>
+  <div class="row" id="theirs" hidden>
+    <button id="reveal" class="line">Their answer</button>
+    <button id="own" class="main">Peel your own</button>
+  </div>
+</section>
+<button id="sound" aria-label="Sound" aria-pressed="true">♪</button>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
