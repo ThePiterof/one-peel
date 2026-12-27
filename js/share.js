@@ -17,12 +17,19 @@ export function postLength(text) {
   return n;
 }
 
-export async function copyText(text, button) {
+export async function copyText(text, button, [yes, no] = ['Copied', 'Could not copy']) {
   let ok = true;
   try { await navigator.clipboard.writeText(text); } catch {
     const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select();
     ok = document.execCommand('copy'); t.remove();
   }
-  if (button) { const was = button.dataset.label ??= button.textContent; button.textContent = ok ? 'Copied' : 'Could not copy'; setTimeout(() => { button.textContent = was; }, 1500); }
+  if (button) { const was = button.dataset.label || button.textContent; button.dataset.label = was; button.textContent = ok ? yes : no; setTimeout(() => { button.textContent = was; delete button.dataset.label; }, 1500); }
   return ok;
+}
+
+// Hand a picture to the phone's share sheet, where Instagram is one of the choices.
+// Instagram has been reported to offer Stories only when the title is blank and there is no text or link.
+export const canSharePicture = (file) => matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] });
+export async function sharePicture(file) {
+  try { await navigator.share({ files: [file], title: '' }); return true; } catch (e) { return e.name === 'AbortError'; } // closing the sheet is not a failure
 }

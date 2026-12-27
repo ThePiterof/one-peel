@@ -1,12 +1,26 @@
 import { TUNE, newFruit, pull, share, flatten, fit, packStrip, unpackStrip, braille } from './peel.js';
 import { FRUITS, makeView } from './fruit.js';
-import { linkTo, readLink, postUrl, copyText, canDownload } from './share.js';
+import { base, linkTo, readLink, postUrl, copyText, canDownload, canSharePicture, sharePicture } from './share.js';
+import { TEXT, pick } from './lang.js';
 
 const $ = (id) => document.getElementById(id);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('onepeel.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('onepeel.' + k, JSON.stringify(v)); } catch {} } };
 const V = makeView($('view')), X = V.xAxis;
 let f, kind = store.get('fruit', 'clementine'), state = 'fresh', ended = 0, drag = null, idle = 0, shown = null, guest = null, keys = new Set();
 if (!FRUITS[kind]) kind = 'clementine';
+
+/* ---- words ---- */
+const touch = matchMedia('(pointer: coarse)').matches;
+let lang = pick({ query: new URLSearchParams(location.search).get('lang'), saved: store.get('lang', null), langs: navigator.languages }), T = TEXT[lang];
+function speak() {
+  T = TEXT[lang]; document.documentElement.lang = lang;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = T[e.dataset.t];
+  for (const e of document.querySelectorAll('[data-l]')) e.setAttribute('aria-label', T[e.dataset.l]);
+  $('storyimg').alt = T.storyLabel; $('looks').placeholder = T.looksHint; $('hint').textContent = touch ? T.hintTouch : T.hintKeys;
+  $('lang').textContent = T.other; $('lang').setAttribute('aria-label', T.otherLabel); $('lang').lang = lang === 'it' ? 'en' : 'it';
+  for (const b of $('fruits').children) b.setAttribute('aria-label', T[b.dataset.k]);
+}
+$('lang').onclick = () => { lang = lang === 'it' ? 'en' : 'it'; store.set('lang', lang); speak(); };
 
 /* ---- sound: skin tearing is a crackle of tiny clicks ---- */
 let ac, noise, sound = store.get('sound', true), crackle = 0;
@@ -33,9 +47,9 @@ function drawFlat(cv, strip, color, { pad = 30, shadow = true, bg } = {}) {
 /* ---- flow ---- */
 function fresh() {
   f = newFruit(); state = 'fresh'; drag = null; guest = null; idle = 0; V.ribbon.reset(); V.leaf.visible = true; V.setMask(f.mask); V.paint(FRUITS[kind]); V.fruit.position.y = 0;
-  $('top').className = ''; $('hud').hidden = $('mini').hidden = $('done').hidden = $('result').hidden = true; $('fruits').hidden = false; $('hint').textContent = matchMedia('(pointer: coarse)').matches ? 'Press the fruit and pull. Keep it in one piece.' : 'Press the fruit and pull, or use the arrow keys. Keep it in one piece.';
+  $('top').className = ''; $('hud').hidden = $('mini').hidden = $('done').hidden = $('result').hidden = true; $('fruits').hidden = false;
 }
-$('fruits').innerHTML = Object.entries(FRUITS).map(([k, v]) => `<button data-k="${k}" aria-label="${k}" aria-pressed="${k === kind}"><i style="--c:${v.hex}"></i></button>`).join('');
+$('fruits').innerHTML = Object.entries(FRUITS).map(([k, v]) => `<button data-k="${k}" aria-pressed="${k === kind}"><i style="--c:${v.hex}"></i></button>`).join(''); speak();
 $('fruits').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; kind = b.dataset.k; store.set('fruit', kind); for (const x of $('fruits').children) x.setAttribute('aria-pressed', x === b); fresh(); };
 
 function start() { state = 'peel'; V.leaf.visible = false; $('top').className = 'off'; $('fruits').hidden = true; $('hud').hidden = $('mini').hidden = false; wake(); }
@@ -47,7 +61,7 @@ const pct = (x) => Math.min(100, Math.floor(x * 100 + 1e-6));
 function reveal() {
   state = 'result'; const p = pct(share(f)), best = store.get('best', 0); store.set('best', Math.max(best, p));
   shown = { strip: f.strip, k: kind, p };
-  $('line').textContent = f.whole ? 'The whole thing, in one piece.' : p > best && best ? `${p}% in one piece. Your best yet.` : `${p}% in one piece, then it snapped.`;
+  $('line').textContent = f.whole ? T.whole : p > best && best ? T.best(p) : T.snapped(p);
   $('looks').value = ''; panel(false); lay();
 }
 function panel(theirs) { $('result').hidden = false; $('hud').hidden = $('mini').hidden = $('done').hidden = $('fruits').hidden = true; $('top').className = 'off'; $('name').hidden = $('mine').hidden = $('mine2').hidden = theirs; $('theirs').hidden = !theirs; $('said').hidden = true; $('reveal').hidden = false; $('theirs').classList.remove('one'); }
@@ -56,14 +70,37 @@ function lay() { // unroll it onto the table
 }
 const clean = (s) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40);
 const link = () => linkTo({ k: shown.k, p: shown.p, n: clean($('looks').value), s: packStrip(shown.strip) });
-function text() { const n = clean($('looks').value), head = `${FRUITS[shown.k].emoji} ${shown.p}% in one piece.`; return `${head} ${n ? `I say it’s ${n}. You?` : 'What does my peel look like?'}\n\n${braille(shown.strip, 11, n.length > 14 ? 5 : 6)}\n`; }
+function text() { const n = clean($('looks').value); return `${FRUITS[shown.k].emoji} ${T.post(shown.p, n)}\n\n${braille(shown.strip, 11, n.length > 14 ? 5 : 6)}\n`; }
 function update() { $('post').href = postUrl(text(), link()); }
 $('looks').oninput = update; $('name').onsubmit = (e) => { e.preventDefault(); $('looks').blur(); };
 $('again').onclick = $('own').onclick = () => { history.replaceState(null, '', location.pathname + location.search); shown = null; fresh(); };
-$('copy').onclick = () => copyText(link(), $('copy'));
+$('copy').onclick = () => copyText(link(), $('copy'), [T.copied, T.copyFailed]);
+
+/* ---- Instagram: a tall picture, with the middle left clear of Instagram's own bars ---- */
+function storyPicture() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), W = c.width = 1080, H = c.height = 1920; g.fillStyle = '#ffb9bd'; g.fillRect(0, 0, W, H);
+  const words = T.ask(clean($('looks').value)).split(' '); let size = 124, lines;
+  for (; ; size -= 6) { // the biggest type that fits in three lines
+    g.font = `${size}px Shrikhand, Georgia, serif`; lines = ['']; for (const w of words) { const t = `${lines.at(-1)} ${w}`.trim(); if (g.measureText(t).width <= 920) lines[lines.length - 1] = t; else lines.push(w); }
+    if (size < 40 || (lines.length <= 3 && lines.every(l => g.measureText(l).width <= 920))) break;
+  }
+  g.fillStyle = '#144a31'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, W / 2, 460 + (i - (lines.length - 1) / 2) * size * 1.06));
+  const p = document.createElement('canvas'); p.width = 960; p.height = 700; drawFlat(p, shown.strip, FRUITS[shown.k].hex, { pad: 30 }); g.drawImage(p, 60, 650);
+  g.font = '700 62px "Hanken Grotesk", sans-serif'; g.fillText(T.score(shown.p), W / 2, 1420); // the gap below is for the Link sticker
+  g.font = '700 50px "Hanken Grotesk", sans-serif'; g.fillText(base().replace(/^https?:\/\/|\/$/g, ''), W / 2, 1640);
+  return c;
+}
+let toastOff; const toast = (t) => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toastOff); toastOff = setTimeout(() => { $('toast').hidden = true; }, 7000); };
+$('insta').onclick = async () => { // no waiting before share(): phones only allow it straight after a tap
+  const src = storyPicture().toDataURL('image/png'), file = new File([Uint8Array.from(atob(src.split(',')[1]), (x) => x.charCodeAt(0))], 'one-peel.png', { type: 'image/png' });
+  const copied = copyText(link());
+  if (canSharePicture(file) && await sharePicture(file)) { if (await copied) toast(T.linkCopied); return; }
+  $('storyimg').src = $('storysave').href = src; $('storysay').textContent = touch ? T.storyTouch : T.storyDesk; $('storysave').hidden = !canDownload; $('story').showModal();
+};
+$('storyclose').onclick = () => $('story').close(); $('story').onclick = (e) => { if (e.target === $('story')) $('story').close(); };
 $('done').onclick = () => { if (state === 'peel') { f.over = true; end(); } };
-$('reveal').onclick = () => { $('said').textContent = guest.n ? `They say it’s ${guest.n}.` : 'They have no idea either. Reply and tell them.'; $('said').hidden = false; $('reveal').hidden = true; $('theirs').classList.add('one'); };
-function card() { const c = document.createElement('canvas'); c.width = 1200; c.height = 675; const t = document.createElement('canvas'); t.width = 1200; t.height = 540; drawFlat(t, shown.strip, FRUITS[shown.k].hex, { pad: 40 }); const g = c.getContext('2d'); g.fillStyle = '#ffb9bd'; g.fillRect(0, 0, 1200, 675); g.drawImage(t, 0, 0); g.fillStyle = '#144a31'; g.font = '50px Shrikhand, Georgia, serif'; g.fillText(clean($('looks').value) || 'What does it look like?', 48, 630); g.textAlign = 'right'; g.fillText(shown.p + '%', 1152, 630); return c; }
+$('reveal').onclick = () => { $('said').textContent = guest.n ? T.theySay(guest.n) : T.noIdea; $('said').hidden = false; $('reveal').hidden = true; $('theirs').classList.add('one'); };
+function card() { const c = document.createElement('canvas'); c.width = 1200; c.height = 675; const t = document.createElement('canvas'); t.width = 1200; t.height = 540; drawFlat(t, shown.strip, FRUITS[shown.k].hex, { pad: 40 }); const g = c.getContext('2d'); g.fillStyle = '#ffb9bd'; g.fillRect(0, 0, 1200, 675); g.drawImage(t, 0, 0); g.fillStyle = '#144a31'; g.font = '50px Shrikhand, Georgia, serif'; g.fillText(clean($('looks').value) || T.looks, 48, 630); g.textAlign = 'right'; g.fillText(shown.p + '%', 1152, 630); return c; }
 $('save').hidden = !canDownload;
 $('save').onclick = () => card().toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'one-peel.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
 
@@ -92,7 +129,7 @@ function tick(dt) {
     if (f.over) end();
   }
   if (state === 'peel') {
-    $('pct').textContent = pct(share(f)) + '%'; $('feel').textContent = f.strain > .12 ? 'Too thin! Turn away' : ''; $('done').hidden = !(idle > 1.2 && share(f) > .15);
+    $('pct').textContent = pct(share(f)) + '%'; $('feel').textContent = f.strain > .12 ? T.thin : ''; $('done').hidden = !(idle > 1.2 && share(f) > .15);
     if (performance.now() - lastMini > 90) { lastMini = performance.now(); drawFlat($('mini'), f.strip, FRUITS[kind].hex, { pad: 12, shadow: false }); }
   }
   if (f.dirty) { V.setMask(f.mask); f.dirty = false; }
@@ -105,7 +142,7 @@ function frame(now) { requestAnimationFrame(frame); const dt = Math.max(0, Math.
 
 function open() {
   const q = readLink(), strip = unpackStrip(q.s); fresh();
-  if (strip && strip.length > 20) { const k = FRUITS[q.k] ? q.k : 'clementine', p = Math.max(1, Math.min(100, Math.round(Number(q.p)) || 1)); guest = { n: clean(q.n) }; shown = { strip, k, p }; state = 'guest'; $('line').textContent = 'What does this look like to you?'; panel(true); lay(); }
+  if (strip && strip.length > 20) { const k = FRUITS[q.k] ? q.k : 'clementine', p = Math.max(1, Math.min(100, Math.round(Number(q.p)) || 1)); guest = { n: clean(q.n) }; shown = { strip, k, p }; state = 'guest'; $('line').textContent = T.guest; panel(true); lay(); }
 }
 addEventListener('hashchange', open); open(); requestAnimationFrame(frame);
-window.__game = { get state() { return state; }, get f() { return f; }, text, link, card, tick };
+window.__game = { get state() { return state; }, get f() { return f; }, text, link, card, storyPicture, tick };

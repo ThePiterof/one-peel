@@ -4,7 +4,11 @@ Peel a clementine in one piece, lay the peel flat, and ask everyone what it look
 
 **Play:** https://thepiterof.github.io/one-peel/
 
-The post contains the peel itself, drawn in braille characters, so people can answer without opening anything. The link shows the full peel and hides what you said it was.
+It speaks English and Italian. Italian browsers get Italian, and the button in the corner switches. To send someone straight to the Italian version, use https://thepiterof.github.io/one-peel/?lang=it
+
+The post on X contains the peel itself, drawn in braille characters, so people can answer without opening anything. The link shows the full peel and hides what you said it was.
+
+For Instagram, the game draws a 1080×1920 picture, copies your link, and opens the phone's share sheet, where you pick Instagram. Websites cannot add the link for you, so paste it with the Link sticker. On a computer, or in a browser without a share sheet, you save the picture instead.
 
 ## Controls
 
@@ -16,7 +20,7 @@ The fruit rolls under your thumb without slipping. That means the direction you 
 
 - `js/peel.js`: the fruit, the strip, the flat shape, the link format and the braille. No graphics, so it runs in Node.
 - `js/fruit.js`: the 3D fruit and the hanging strip (Three.js, bundled in `vendor/`)
-- `js/main.js`: the game itself. `js/share.js`: links and posting.
+- `js/main.js`: the game itself. `js/share.js`: links and posting. `js/lang.js`: every word, in both languages.
 
 ## Run it yourself
 

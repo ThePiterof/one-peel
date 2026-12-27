@@ -17,29 +17,36 @@
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
 </head>
 <body>
-<canvas id="view" aria-label="A clementine. Press and pull to peel it."></canvas>
+<canvas id="view" data-l="viewLabel"></canvas>
 <header id="top"><h1>One Peel</h1><p id="hint">Press the fruit and pull. Keep it in one piece.</p></header>
 <div id="hud" hidden><strong id="pct">0%</strong><span id="feel"></span></div>
 <canvas id="mini" width="320" height="320" aria-hidden="true" hidden></canvas>
-<nav id="fruits" aria-label="Fruit"></nav>
-<button id="done" hidden>Tear it off here</button>
+<nav id="fruits" data-l="fruits"></nav>
+<button id="done" data-t="done" hidden></button>
 
 <section id="result" hidden>
   <p id="line"></p>
-  <canvas id="flat" width="1200" height="900" aria-label="The peel laid flat"></canvas>
-  <form id="name"><label for="looks">What does it look like?</label><input id="looks" maxlength="40" autocomplete="off" placeholder="Leave it blank to let them guess"></form>
+  <canvas id="flat" width="1200" height="900" data-l="flatLabel"></canvas>
+  <form id="name"><label for="looks" data-t="looks"></label><input id="looks" maxlength="40" autocomplete="off"></form>
   <p id="said" hidden></p>
   <div class="row" id="mine">
-    <a class="main" id="post" target="_blank" rel="noopener">Post on X</a>
-    <button id="again" class="line">Peel another</button>
+    <button class="main" id="insta" data-t="instagram"></button>
+    <a class="main" id="post" target="_blank" rel="noopener" data-t="postX"></a>
   </div>
-  <div class="row small" id="mine2"><button id="copy">Copy link</button><button id="save">Save picture</button></div>
+  <div class="row small" id="mine2"><button id="again" class="line" data-t="again"></button><button id="copy" data-t="copy"></button><button id="save" data-t="save" data-l="saveLabel"></button></div>
   <div class="row" id="theirs" hidden>
-    <button id="reveal" class="line">Their answer</button>
-    <button id="own" class="main">Peel your own</button>
+    <button id="reveal" class="line" data-t="reveal"></button>
+    <button id="own" class="main" data-t="own"></button>
   </div>
 </section>
-<button id="sound" aria-label="Sound" aria-pressed="true">♪</button>
+<dialog id="story">
+  <img id="storyimg" data-alt="storyLabel">
+  <div><p id="storysay"></p>
+  <div class="row"><a class="main" id="storysave" download="one-peel-story.png" data-t="save" data-l="saveLabel"></a><button id="storyclose" class="line" data-t="close"></button></div></div>
+</dialog>
+<p id="toast" role="status" hidden></p>
+<button id="lang"></button>
+<button id="sound" data-l="sound" aria-pressed="true">♪</button>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { GW, GH, TUNE } from './peel.js';
+import { FRUIT_EMOJI } from './lang.js';
 
 export const FRUITS = {
-  clementine: { skin: 0xf77f1b, flesh: '#f89a35', line: '#ffe3b5', hex: '#f77f1b', emoji: '🍊' },
-  lemon: { skin: 0xf5cf24, flesh: '#f6e27a', line: '#fffbe2', hex: '#f5cf24', emoji: '🍋' },
-  lime: { skin: 0x5aa02c, flesh: '#b9d978', line: '#f2f9da', hex: '#5aa02c', emoji: '🍋‍🟩' },
-  grapefruit: { skin: 0xf49a5a, flesh: '#e8595a', line: '#ffd9cc', hex: '#f49a5a', emoji: '🍊' },
+  clementine: { skin: 0xf77f1b, flesh: '#f89a35', line: '#ffe3b5', hex: '#f77f1b', emoji: FRUIT_EMOJI.clementine },
+  lemon: { skin: 0xf5cf24, flesh: '#f6e27a', line: '#fffbe2', hex: '#f5cf24', emoji: FRUIT_EMOJI.lemon },
+  lime: { skin: 0x5aa02c, flesh: '#b9d978', line: '#f2f9da', hex: '#5aa02c', emoji: FRUIT_EMOJI.lime },
+  grapefruit: { skin: 0xf49a5a, flesh: '#e8595a', line: '#ffd9cc', hex: '#f49a5a', emoji: FRUIT_EMOJI.grapefruit },
 };
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 

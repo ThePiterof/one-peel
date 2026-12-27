@@ -1,0 +1,56 @@
+// Every word the game says, in both languages.
+export const FRUIT_EMOJI = { clementine: '🍊', lemon: '🍋', lime: '🍋‍🟩', grapefruit: '🍊' };
+
+export const TEXT = {
+  en: {
+    title: 'One Peel',
+    other: 'IT', otherLabel: 'Passa all’italiano',
+    hintTouch: 'Press the fruit and pull. Keep it in one piece.',
+    hintKeys: 'Press the fruit and pull, or use the arrow keys. Keep it in one piece.',
+    viewLabel: 'A fruit. Press and pull to peel it.', fruits: 'Fruit', sound: 'Sound',
+    clementine: 'Clementine', lemon: 'Lemon', lime: 'Lime', grapefruit: 'Grapefruit',
+    thin: 'Too thin! Turn away', done: 'Tear it off here',
+    whole: 'The whole thing, in one piece.',
+    best: (p) => `${p}% in one piece. Your best yet.`,
+    snapped: (p) => `${p}% in one piece, then it snapped.`,
+    flatLabel: 'The peel laid flat', looks: 'What does it look like?', looksHint: 'Leave it blank to let them guess',
+    postX: 'Post on X', instagram: 'Instagram story', again: 'Peel another',
+    copy: 'Copy link', copied: 'Copied', copyFailed: 'Could not copy', save: 'Save', saveLabel: 'Save picture',
+    guest: 'What does this look like to you?', reveal: 'Their answer', own: 'Peel your own',
+    theySay: (n) => `They say it’s ${n}.`, noIdea: 'They have no idea either. Reply and tell them.',
+    post: (p, n) => `${p}% in one piece. ${n ? `I say it’s ${n}. You?` : 'What does my peel look like?'}`,
+    ask: (n) => n ? `I say it’s ${n}. You?` : 'What does my peel look like?',
+    score: (p) => `${p}% in one piece`,
+    linkCopied: 'Link copied. In your story, paste it with the Link sticker.',
+    storyTouch: 'Hold the picture to save it, then add it to your story. Your link is copied: paste it with the Link sticker.',
+    storyDesk: 'Save the picture and send it to your phone, then add it to your story. Your link is copied: paste it with the Link sticker.',
+    storyLabel: 'Picture for your story', close: 'Close',
+  },
+  it: {
+    title: 'One Peel',
+    other: 'EN', otherLabel: 'Switch to English',
+    hintTouch: 'Premi il frutto e tira. Sbuccialo in un pezzo solo.',
+    hintKeys: 'Premi il frutto e tira, oppure usa le frecce. Sbuccialo in un pezzo solo.',
+    viewLabel: 'Un frutto. Premi e tira per sbucciarlo.', fruits: 'Frutto', sound: 'Suono',
+    clementine: 'Clementina', lemon: 'Limone', lime: 'Lime', grapefruit: 'Pompelmo',
+    thin: 'Troppo sottile! Cambia strada', done: 'Staccala qui',
+    whole: 'Tutta intera, in un pezzo solo.',
+    best: (p) => `${p}% in un pezzo solo. Nuovo record!`,
+    snapped: (p) => `${p}% in un pezzo solo, poi si è rotta.`,
+    flatLabel: 'La buccia stesa', looks: 'A cosa somiglia?', looksHint: 'Lascia vuoto e falli indovinare',
+    postX: 'Posta su X', instagram: 'Storia Instagram', again: 'Sbucciane un altro',
+    copy: 'Copia link', copied: 'Copiato', copyFailed: 'Non copiato', save: 'Salva', saveLabel: 'Salva l’immagine',
+    guest: 'A te cosa sembra?', reveal: 'La loro risposta', own: 'Sbuccia il tuo',
+    theySay: (n) => `Secondo loro è ${n}.`, noIdea: 'Non lo sanno neanche loro. Rispondi e diglielo tu.',
+    post: (p, n) => `${p}% in un pezzo solo. ${n ? `Per me è ${n}. E per te?` : 'A cosa somiglia la mia buccia?'}`,
+    ask: (n) => n ? `Per me è ${n}. E per te?` : 'A cosa somiglia la mia buccia?',
+    score: (p) => `${p}% in un pezzo solo`,
+    linkCopied: 'Link copiato. Nella storia, incollalo con l’adesivo Link.',
+    storyTouch: 'Tieni premuta l’immagine per salvarla, poi aggiungila alla tua storia. Il link è già copiato: incollalo con l’adesivo Link.',
+    storyDesk: 'Salva l’immagine e mandala al telefono, poi aggiungila alla tua storia. Il link è già copiato: incollalo con l’adesivo Link.',
+    storyLabel: 'Immagine per la tua storia', close: 'Chiudi',
+  },
+};
+
+// ?lang=it in the address, then what the player chose before, then the browser.
+export const pick = ({ query, saved, langs = [] }) => TEXT[query] ? query : TEXT[saved] ? saved : /^it\b/i.test(langs[0] || '') ? 'it' : 'en';
