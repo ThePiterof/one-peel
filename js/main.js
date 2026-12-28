@@ -64,7 +64,7 @@ function reveal() {
   $('line').textContent = f.whole ? T.whole : p > best && best ? T.best(p) : T.snapped(p);
   $('looks').value = ''; panel(false); lay();
 }
-function panel(theirs) { $('result').hidden = false; $('hud').hidden = $('mini').hidden = $('done').hidden = $('fruits').hidden = true; $('top').className = 'off'; $('name').hidden = $('mine').hidden = $('mine2').hidden = theirs; $('theirs').hidden = !theirs; $('said').hidden = true; $('reveal').hidden = false; $('theirs').classList.remove('one'); }
+function panel(theirs) { $('result').hidden = false; $('hud').hidden = $('mini').hidden = $('done').hidden = $('fruits').hidden = true; $('top').className = 'off'; $('name').hidden = $('mine').hidden = $('mine2').hidden = $('follow').hidden = theirs; $('theirs').hidden = !theirs; $('said').hidden = true; $('reveal').hidden = false; $('theirs').classList.remove('one'); }
 function lay() { // unroll it onto the table
   const t0 = performance.now(), S = shown; const go = (now) => { if (S !== shown) return; const u = Math.min(1, (now - t0) / 900), e = 1 - (1 - u) ** 3; drawFlat($('flat'), S.strip.slice(0, Math.max(4, Math.ceil(S.strip.length * e))), FRUITS[S.k].hex, { pad: 40 }); if (u < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); update();
 }

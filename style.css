@@ -32,6 +32,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #name input{width:100%;font:inherit;font-size:19px;color:var(--leaf);background:#fff5;border:0;border-bottom:3px solid var(--leaf);border-radius:8px 8px 0 0;padding:10px 12px;user-select:text;-webkit-user-select:text}
 #name input::placeholder{color:#144a31a8}
 #said{font-size:22px;font-weight:700;text-align:center}
+#follow{font-size:16px;text-align:center;text-wrap:balance}
+#follow a{color:inherit;font-weight:700;text-underline-offset:4px;display:inline-block;padding:10px 0;margin:-10px 0}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(440px,100%)}
 .one{grid-template-columns:1fr}
 .small{grid-template-columns:1fr auto auto;gap:4px}
